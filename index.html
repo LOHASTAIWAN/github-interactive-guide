@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub 完整操作與 Git 實戰互動指南 | LOHASTAIWAN/github-interactive-guide</title>
+  <meta name="description" content="以本網頁本身作為實戰範例，互動式圖解 GitHub 介面功能、核心名詞（Repo、Commit、Branch、PR、GitHub Pages）、Git 常用指令速查與從零公開發佈完整流程。" />
+  <style>
+    /* =========================================================
+       Design System Tokens (Authentic GitHub Editorial Palette)
+       ========================================================= */
+    :root {
+      --bg-canvas: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f3f6;
+      --bg-code: #f6f8fa;
+      --bg-terminal: #161b22;
+      --text-primary: #1f2328;
+      --text-secondary: #59636e;
+      --text-muted: #6e7781;
+      --text-terminal: #e6edf3;
+      --border-default: #d0d7de;
+      --border-muted: #e5e9ee;
+      --accent-blue: #0969da;
+      --accent-blue-soft: #ddf4ff;
+      --accent-blue-border: #80ccff;
+      --accent-green: #1f883d;
+      --accent-green-hover: #1a7f37;
+      --accent-green-soft: #dafbe1;
+      --accent-amber: #9a6700;
+      --accent-amber-soft: #fff8c5;
+      --accent-red: #cf222e;
+      --accent-red-soft: #ffebe9;
+      --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.05);
+      --shadow-md: 0 4px 16px rgba(31, 35, 40, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-subtle: #21262d;
+      --bg-code: #0d1117;
+      --bg-terminal: #090c10;
+      --text-primary: #e6edf3;
+      --text-secondary: #9198a1;
+      --text-muted: #7d8590;
+      --text-terminal: #e6edf3;
+      --border-default: #30363d;
+      --border-muted: #262c36;
+      --accent-blue: #4493f8;
+      --accent-blue-soft: rgba(56, 139, 253, 0.14);
+      --accent-blue-border: rgba(56, 139, 253, 0.45);
+      --accent-green: #238636;
+      --accent-green-hover: #2ea043;
+      --accent-green-soft: rgba(46, 160, 67, 0.16);
+      --accent-amber: #d29922;
+      --accent-amber-soft: rgba(187, 128, 9, 0.18);
+      --accent-red: #f85149;
+      --accent-red-soft: rgba(248, 81, 73, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code, pre {
+      font-family: var(--font-mono);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================================================
+       Sticky Header & Navigation
+       ========================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 62px;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+      opacity: 0.88;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-subtle);
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-green);
+      border-color: rgba(31, 35, 40, 0.15);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-green-hover);
+      color: #ffffff;
+    }
+
+    .btn-blue {
+      background-color: var(--accent-blue);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-blue:hover {
+      filter: brightness(0.94);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* =========================================================
+       Hero Section
+       ========================================================= */
+    .hero {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 48px 0 40px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin: 0 0 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      color: var(--text-primary);
+    }
+
+    .hero-desc {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      margin: 0 0 22px;
+      max-width: 640px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .live-repo-card {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .live-repo-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 12px;
+    }
+
+    .repo-meta-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .repo-meta-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-muted);
+      font-size: 0.875rem;
+    }
+
+    .repo-meta-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .repo-meta-label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .repo-meta-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background-color: var(--accent-green-soft);
+      color: var(--accent-green);
+      border-color: transparent;
+    }
+
+    [data-theme="dark"] .badge-green {
+      color: #3fb950;
+    }
+
+    .badge-blue {
+      background-color: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: transparent;
+    }
+
+    .badge-amber {
+      background-color: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: transparent;
+    }
+
+    .badge-red {
+      background-color: var(--accent-red-soft);
+      color: var(--accent-red);
+      border-color: transparent;
+    }
+
+    /* =========================================================
+       Sections
+       ========================================================= */
+    .section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .section-header {
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+    }
+
+    .section h2 {
+      font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+      letter-spacing: -0.015em;
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+
+    .section-subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 720px;
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       Section 1: Interactive GitHub UI Explorer
+       ========================================================= */
+    .explorer-layout {
+      display: grid;
+      grid-template-columns: 1.38fr 0.92fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .gh-mock {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gh-mock-topbar {
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-default);
+      padding: 14px 16px 0;
+    }
+
+    .gh-mock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gh-hotspot {
+      position: relative;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+
+    .gh-hotspot:hover {
+      background-color: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
+    }
+
+    .gh-hotspot.is-active {
+      background-color: var(--accent-blue-soft);
+      border: 1.5px solid var(--accent-blue);
+    }
+
+    .hs-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .gh-repo-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .gh-repo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+    }
+
+    .gh-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .gh-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .gh-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gh-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      white-space: nowrap;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .gh-tab:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .gh-tab.is-active {
+      color: var(--text-primary);
+      font-weight: 700;
+      border-bottom-color: #fd8c73;
+      background-color: var(--accent-blue-soft);
+    }
+
+    .gh-mock-body {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 16px;
+    }
+
+    .gh-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .gh-file-box {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .gh-commit-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-default);
+      font-size: 0.8rem;
+    }
+
+    .gh-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-muted);
+      font-size: 0.82rem;
+    }
+
+    .gh-file-row:last-child {
+      border-bottom: none;
+    }
+
+    .gh-file-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .gh-readme-preview {
+      margin-top: 12px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+
+    .gh-sidebar-block {
+      padding: 10px;
+      border-bottom: 1px solid var(--border-muted);
+      font-size: 0.82rem;
+    }
+
+    .gh-sidebar-block:last-child {
+      border-bottom: none;
+    }
+
+    .gh-sidebar-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inspector-card {
+      padding: 22px;
+      position: sticky;
+      top: 78px;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+
+    .inspector-summary {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .inspector-block {
+      margin-bottom: 14px;
+    }
+
+    .inspector-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .inspector-steps {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .inspector-steps li {
+      margin-bottom: 5px;
+    }
+
+    .tip-box {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-blue-soft);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+    }
+
+    .quick-hotspot-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-muted);
+    }
+
+    /* =========================================================
+       Filter Bar & Cards (Glossary & Commands)
+       ========================================================= */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-surface);
+      font-weight: 600;
+    }
+
+    .search-input {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      min-width: 240px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-soft);
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .term-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .term-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .term-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .term-name {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .term-en {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-blue);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .term-analogy {
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+    }
+
+    .term-def {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .term-cmd {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-muted);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       Section 3: Interactive Git Workflow Simulator
+       ========================================================= */
+    .sim-wrapper {
+      padding: 22px;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-muted);
+      margin-bottom: 20px;
+    }
+
+    .sim-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .sim-stage {
+      background-color: var(--bg-canvas);
+      border: 1.5px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sim-stage.active-stage {
+      border-color: var(--accent-blue);
+      background-color: var(--accent-blue-soft);
+    }
+
+    .sim-stage.live-stage {
+      border-color: var(--accent-green);
+      background-color: var(--accent-green-soft);
+    }
+
+    .sim-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sim-stage-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .sim-stage-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .sim-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .sim-chip {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sim-terminal {
+      background-color: var(--bg-terminal);
+      color: var(--text-terminal);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .term-line-cmd {
+      color: #58a6ff;
+      font-weight: 600;
+    }
+
+    .term-line-ok {
+      color: #3fb950;
+    }
+
+    .term-line-warn {
+      color: #d29922;
+    }
+
+    .term-line-muted {
+      color: #8b949e;
+    }
+
+    /* =========================================================
+       Section 4: Command Cheatsheet
+       ========================================================= */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .cmd-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cmd-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--bg-code);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .cmd-code-box code {
+      font-size: 0.83rem;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .cmd-example {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      word-break: break-all;
+    }
+
+    /* =========================================================
+       Section 5: GitHub Pages Deep Dive + URL Builder
+       ========================================================= */
+    .pages-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .url-builder {
+      padding: 20px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .url-preview-box {
+      background-color: var(--accent-green-soft);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .pitfall-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .pitfall-item {
+      padding: 12px 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+
+    .pitfall-item strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================
+       Section 6: Live Publish Walkthrough (Checklist)
+       ========================================================= */
+    .walkthrough-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 16px 20px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent-green);
+      transition: width 0.25s ease;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .step-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease;
+    }
+
+    .step-card.is-done {
+      border-color: var(--accent-green);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .step-check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .step-check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--accent-green);
+      cursor: pointer;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .step-desc {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .code-snippet {
+      position: relative;
+      background-color: var(--bg-terminal);
+      color: var(--text-terminal);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .code-snippet pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-right: 64px;
+    }
+
+    .copy-abs {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #e6edf3;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .copy-abs:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* =========================================================
+       Footer & Toast
+       ========================================================= */
+    .site-footer {
+      padding: 36px 0 48px;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background-color: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================
+       Responsive Breakpoints
+       ========================================================= */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .explorer-layout,
+      .pages-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .inspector-card {
+        position: static;
+      }
+
+      .sim-stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .gh-mock-body,
+      .field-row,
+      .sim-stage-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .section {
+        padding: 38px 0;
+      }
+
+      .hero {
+        padding: 32px 0 28px;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       Sticky Header
+       ========================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.09.73-.28.73-.55v-1.84c-3.03.64-3.67-1.46-3.67-1.46-.55-1.29-1.28-1.65-1.28-1.65-.92-.65.1-.65.1-.65 1.1 0 1.73 1.1 1.73 1.1.92 1.65 2.57 1.2 3.21.92a2.16 2.16 0 0 1 .64-1.47c-2.47-.27-5.04-1.19-5.04-5.5 0-1.1.46-2.1 1.2-2.84a3.76 3.76 0 0 1 0-2.93s.91-.28 3.11 1.1c1.8-.49 3.7-.49 5.5 0 2.1-1.38 3.02-1.1 3.02-1.1a3.76 3.76 0 0 1 0 2.93c.83.74 1.2 1.74 1.2 2.94 0 4.21-2.57 5.13-5.04 5.4.45.37.82.92.82 2.02v3.03c0 .27.1.64.73.55A11 11 0 0 0 12 1.27Z"/>
+        </svg>
+        <span>GitHub 實戰互動指南</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主要導覽">
+        <a class="nav-link active" href="#ui-explorer">介面導覽</a>
+        <a class="nav-link" href="#glossary">核心名詞</a>
+        <a class="nav-link" href="#simulator">工作流模擬</a>
+        <a class="nav-link" href="#commands">常用指令</a>
+        <a class="nav-link" href="#github-pages">GitHub Pages</a>
+        <a class="nav-link" href="#walkthrough">本頁實戰發佈</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="btn btn-sm" type="button" aria-label="切換淺色或深色模式">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText">深色</span>
+        </button>
+        <a class="btn btn-primary btn-sm" href="https://github.com/LOHASTAIWAN/github-interactive-guide" target="_blank" rel="noopener noreferrer">
+          檢視本頁 Repo ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- =========================================================
+         Hero Section
+         ========================================================= -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">Interactive Handbook &amp; Live Example</p>
+          <h1>GitHub 完整介面功能、Git 指令與公開發佈互動教學</h1>
+          <p class="hero-desc">
+            從看懂 GitHub 每個按鈕與分頁開始，徹底搞懂 <strong>Repo</strong>、<strong>Commit</strong>、<strong>Branch</strong>、<strong>PR</strong> 與 <strong>GitHub Pages</strong>，並直接以「你眼前這個網頁」作為完整實戰範例，一步步示範如何推上 GitHub 並公開上線。
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#ui-explorer">開始探索 GitHub 介面</a>
+            <a class="btn" href="#simulator">動手玩 Git 流程模擬器</a>
+            <a class="btn" href="#walkthrough">直接看本頁發佈步驟</a>
+          </div>
+        </div>
+
+        <aside class="live-repo-card" aria-label="本教學網頁的實際專案資訊">
+          <p class="live-repo-title">本網頁即為真實範例專案</p>
+          <ul class="repo-meta-list">
+            <li class="repo-meta-item">
+              <span class="repo-meta-label">Repository</span>
+              <span class="repo-meta-val">
+                <a href="https://github.com/LOHASTAIWAN/github-interactive-guide" target="_blank" rel="noopener noreferrer">LOHASTAIWAN/github-interactive-guide</a>
+              </span>
+            </li>
+            <li class="repo-meta-item">
+              <span class="repo-meta-label">可見度 / 主分支</span>
+              <span class="repo-meta-val">
+                <span class="badge badge-green">Public</span>
+                <span class="badge">main</span>
+              </span>
+            </li>
+            <li class="repo-meta-item">
+              <span class="repo-meta-label">首頁入口檔案</span>
+              <span class="repo-meta-val">index.html</span>
+            </li>
+            <li class="repo-meta-item">
+              <span class="repo-meta-label">公開網址 (Pages)</span>
+              <span class="repo-meta-val">
+                <a href="https://lohastaiwan.github.io/github-interactive-guide/" target="_blank" rel="noopener noreferrer">lohastaiwan.github.io/github-interactive-guide/</a>
+              </span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Section 1: Interactive GitHub UI Explorer
+         ========================================================= -->
+    <section id="ui-explorer" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Part 01 / Interface Map</div>
+            <h2>GitHub 介面功能互動導覽</h2>
+            <p class="section-subtitle">
+              下方是高度還原的 GitHub 儲存庫畫面（以本專案為例）。<strong>直接點擊畫面中任何區域或分頁</strong>，右側會立即顯示該功能的用途、操作步驟與新手秘訣。
+            </p>
+          </div>
+        </div>
+
+        <div class="explorer-layout">
+          <!-- Simulated GitHub Interface -->
+          <div class="gh-mock" role="region" aria-label="GitHub 互動式模擬介面">
+            <div class="gh-mock-topbar">
+              <div class="gh-mock-row">
+                <div class="gh-hotspot gh-repo-name is-active" data-hotspot="repo-header" tabindex="0" role="button">
+                  <span class="hs-num">1</span>
+                  <span>LOHASTAIWAN / <strong>github-interactive-guide</strong></span>
+                  <span class="badge">Public</span>
+                </div>
+
+                <div class="gh-hotspot gh-repo-actions" data-hotspot="watch-fork-star" tabindex="0" role="button">
+                  <span class="hs-num">2</span>
+                  <span class="gh-mini-btn">👁 Watch <strong>1</strong></span>
+                  <span class="gh-mini-btn">⑂ Fork <strong>0</strong></span>
+                  <span class="gh-mini-btn">★ Star <strong>1</strong></span>
+                </div>
+              </div>
+
+              <div class="gh-tabs" role="tablist" aria-label="GitHub 儲存庫分頁">
+                <button class="gh-tab is-active" type="button" data-hotspot="tab-code">&lt;/&gt; Code</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-issues">⊙ Issues</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-pr">⇄ Pull requests</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-actions">▶ Actions</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-projects">⊞ Projects</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-wiki">📖 Wiki</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-security">🛡 Security</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-insights">📈 Insights</button>
+                <button class="gh-tab" type="button" data-hotspot="tab-settings">⚙ Settings</button>
+              </div>
+            </div>
+
+            <div class="gh-mock-body">
+              <div>
+                <div class="gh-toolbar">
+                  <div class="gh-hotspot" style="padding: 4px 6px; display: inline-flex; align-items: center; gap: 6px;" data-hotspot="branch-switcher" tabindex="0" role="button">
+                    <span class="hs-num">3</span>
+                    <span class="gh-mini-btn">⎇ main ▾</span>
+                    <span style="font-size: 0.78rem; color: var(--text-secondary);">1 Branch · 0 Tags</span>
+                  </div>
+
+                  <div class="gh-hotspot" style="padding: 4px 6px; display: inline-flex; align-items: center; gap: 6px;" data-hotspot="code-dropdown" tabindex="0" role="button">
+                    <span class="hs-num">4</span>
+                    <span class="gh-mini-btn">Add file ▾</span>
+                    <span class="gh-mini-btn" style="background: var(--accent-green); color: #fff; border-color: transparent;">&lt;&gt; Code ▾</span>
+                  </div>
+                </div>
+
+                <div class="gh-file-box">
+                  <div class="gh-hotspot gh-commit-bar" data-hotspot="commit-history" tabindex="0" role="button">
+                    <div style="display: flex; align-items: center; gap: 7px;">
+                      <span class="hs-num">5</span>
+                      <strong>LOHASTAIWAN</strong>
+                      <span style="color: var(--text-secondary);">Add interactive GitHub &amp; Git guide</span>
+                    </div>
+                    <div style="font-family: var(--font-mono); color: var(--text-muted); white-space: nowrap;">
+                      a1b2c3d · 🕒 Commits
+                    </div>
+                  </div>
+
+                  <div class="gh-hotspot gh-file-row" data-hotspot="file-explorer" tabindex="0" role="button">
+                    <span class="gh-file-name"><span class="hs-num">6</span> 📄 index.html</span>
+                    <span style="color: var(--text-secondary); font-size: 0.78rem;">互動指南主網頁（Pages 入口）</span>
+                  </div>
+                  <div class="gh-hotspot gh-file-row" data-hotspot="file-explorer" tabindex="0" role="button">
+                    <span class="gh-file-name" style="padding-left: 27px;">📘 README.md</span>
+                    <span style="color: var(--text-secondary); font-size: 0.78rem;">專案門面說明文件</span>
+                  </div>
+                </div>
+
+                <div class="gh-hotspot gh-readme-preview" data-hotspot="readme-box" tabindex="0" role="button">
+                  <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 6px;">
+                    <span class="hs-num">7</span>
+                    <strong>README.md 預覽區</strong>
+                  </div>
+                  <div style="color: var(--text-secondary);">
+                    GitHub 會自動把根目錄的 <code>README.md</code> 渲染成圖文並茂的專案介紹頁，訪客進入儲存庫第一眼就會看到。
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="gh-hotspot gh-sidebar-block" data-hotspot="sidebar-about" tabindex="0" role="button">
+                  <h4><span class="hs-num">8</span> About（專案簡介）</h4>
+                  <p style="margin: 0 0 6px; color: var(--text-secondary);">
+                    GitHub 介面功能、Git 指令與公開發佈互動教學網頁。
+                  </p>
+                  <span style="color: var(--accent-blue); font-size: 0.78rem;">🔗 lohastaiwan.github.io/github-interactive-guide/</span>
+                </div>
+
+                <div class="gh-hotspot gh-sidebar-block" data-hotspot="sidebar-releases" tabindex="0" role="button">
+                  <h4><span class="hs-num">9</span> Releases（發行版本）</h4>
+                  <p style="margin: 0; color: var(--text-secondary);">
+                    用來打包正式版號（如 <code>v1.0.0</code>）與附掛下載檔案。
+                  </p>
+                </div>
+
+                <div class="gh-hotspot gh-sidebar-block" data-hotspot="sidebar-deployments" tabindex="0" role="button">
+                  <h4><span class="hs-num">10</span> Deployments（部署狀態）</h4>
+                  <p style="margin: 0; color: var(--text-secondary);">
+                    <span class="badge badge-green">● github-pages</span> Active
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Inspector Panel -->
+          <aside class="panel inspector-card" aria-live="polite">
+            <div class="inspector-header">
+              <span id="inspectorBadge" class="badge badge-blue">區域 1</span>
+              <h3 id="inspectorTitle" class="inspector-title">儲存庫標題與可見度（Repo Header）</h3>
+            </div>
+            <p id="inspectorSummary" class="inspector-summary"></p>
+
+            <div class="inspector-block">
+              <h4>常見使用情境</h4>
+              <p id="inspectorWhen" style="margin: 0; font-size: 0.89rem;"></p>
+            </div>
+
+            <div class="inspector-block">
+              <h4>具體操作方式</h4>
+              <ol id="inspectorSteps" class="inspector-steps"></ol>
+            </div>
+
+            <div class="tip-box">
+              <strong>新手提醒：</strong><span id="inspectorTip"></span>
+            </div>
+
+            <div class="quick-hotspot-pills" aria-label="快速切換介面分頁說明">
+              <button class="btn btn-sm" type="button" data-jump="tab-settings">直接看 Settings（開 Pages）</button>
+              <button class="btn btn-sm" type="button" data-jump="code-dropdown">看 &lt;&gt; Code 按鈕</button>
+              <button class="btn btn-sm" type="button" data-jump="tab-actions">看 Actions 部署</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Section 2: Core Terminology Glossary
+         ========================================================= -->
+    <section id="glossary" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Part 02 / Core Concepts</div>
+            <h2>核心名詞白話百科</h2>
+            <p class="section-subtitle">
+              不再被英文專有名詞勸退！每個名詞都附上「生活化比喻」、精準定義與對應的指令或操作位置。
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div id="glossaryFilters" class="pill-group" role="group" aria-label="名詞分類篩選">
+            <button class="filter-pill active" type="button" data-cat="all">全部名詞</button>
+            <button class="filter-pill" type="button" data-cat="repo">儲存庫基礎</button>
+            <button class="filter-pill" type="button" data-cat="version">版本與分支</button>
+            <button class="filter-pill" type="button" data-cat="collab">團隊協作</button>
+            <button class="filter-pill" type="button" data-cat="deploy">公開發佈</button>
+          </div>
+          <input id="glossarySearch" class="search-input" type="search" placeholder="搜尋名詞，例如：commit、repo、Pages..." aria-label="搜尋核心名詞" />
+        </div>
+
+        <div id="glossaryGrid" class="glossary-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Section 3: Interactive Git Workflow Simulator
+         ========================================================= -->
+    <section id="simulator" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Part 03 / Hands-On Sandbox</div>
+            <h2>互動式 Git 工作流模擬器</h2>
+            <p class="section-subtitle">
+              依序點擊下方按鈕，親眼觀察 <code>index.html</code> 如何從「本機工作區 → 暫存區 → 本地 Commit → GitHub 雲端 → GitHub Pages 公開網頁」一步步流轉。
+            </p>
+          </div>
+        </div>
+
+        <div class="panel sim-wrapper">
+          <div class="sim-controls">
+            <button id="simEditBtn" class="btn btn-sm" type="button">1. 修改/建立 index.html</button>
+            <button id="simAddBtn" class="btn btn-sm" type="button">2. git add index.html</button>
+            <button id="simCommitBtn" class="btn btn-sm btn-blue" type="button">3. git commit -m "..."</button>
+            <button id="simPushBtn" class="btn btn-sm btn-primary" type="button">4. git push -u origin main</button>
+            <button id="simPagesBtn" class="btn btn-sm" type="button">5. 觸發 GitHub Pages 部署</button>
+            <button id="simBranchBtn" class="btn btn-sm" type="button">🌿 模擬開分支 &amp; 合併</button>
+            <button id="simResetBtn" class="btn btn-sm" type="button" style="margin-left: auto;">↺ 重置模擬</button>
+          </div>
+
+          <div class="sim-stage-grid">
+            <div id="stageWorking" class="sim-stage">
+              <div class="sim-stage-head">
+                <h3 class="sim-stage-title">① 本機工作區</h3>
+                <span class="badge">Working Dir</span>
+              </div>
+              <div class="sim-stage-sub">你電腦裡正在編輯的檔案</div>
+              <div id="itemsWorking" class="sim-items"></div>
+            </div>
+
+            <div id="stageStaging" class="sim-stage">
+              <div class="sim-stage-head">
+                <h3 class="sim-stage-title">② 暫存區</h3>
+                <span class="badge badge-amber">Staging</span>
+              </div>
+              <div class="sim-stage-sub">準備好要存檔的清單</div>
+              <div id="itemsStaging" class="sim-items"></div>
+            </div>
+
+            <div id="stageLocal" class="sim-stage">
+              <div class="sim-stage-head">
+                <h3 class="sim-stage-title">③ 本地版本庫</h3>
+                <span class="badge badge-blue">Local Repo</span>
+              </div>
+              <div class="sim-stage-sub">已封存的 Commit 歷史</div>
+              <div id="itemsLocal" class="sim-items"></div>
+            </div>
+
+            <div id="stageRemote" class="sim-stage">
+              <div class="sim-stage-head">
+                <h3 class="sim-stage-title">④ GitHub 雲端</h3>
+                <span class="badge">origin/main</span>
+              </div>
+              <div class="sim-stage-sub">github.com 遠端儲存庫</div>
+              <div id="itemsRemote" class="sim-items"></div>
+            </div>
+
+            <div id="stagePages" class="sim-stage">
+              <div class="sim-stage-head">
+                <h3 class="sim-stage-title">⑤ GitHub Pages</h3>
+                <span class="badge badge-green">Live Web</span>
+              </div>
+              <div class="sim-stage-sub">全球公開 HTTPS 網站</div>
+              <div id="itemsPages" class="sim-items"></div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <strong style="font-size: 0.85rem;">模擬終端機輸出（Terminal Output）</strong>
+            <span id="simStatusHint" style="font-size: 0.82rem; color: var(--text-secondary);">請點擊「1. 修改/建立 index.html」開始體驗</span>
+          </div>
+          <div id="simTerminal" class="sim-terminal" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Section 4: Git Command Cheatsheet
+         ========================================================= -->
+    <section id="commands" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Part 04 / Command Reference</div>
+            <h2>Git 常用指令互動速查表</h2>
+            <p class="section-subtitle">
+              整理日常開發 95% 會用到的指令，全部附帶本專案真實範例與<strong>一鍵複製</strong>按鈕。
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div id="cmdFilters" class="pill-group" role="group" aria-label="指令分類篩選">
+            <button class="filter-pill active" type="button" data-cat="all">全部指令</button>
+            <button class="filter-pill" type="button" data-cat="setup">初始化與設定</button>
+            <button class="filter-pill" type="button" data-cat="daily">日常三步驟</button>
+            <button class="filter-pill" type="button" data-cat="sync">同步遠端</button>
+            <button class="filter-pill" type="button" data-cat="branch">分支與合併</button>
+            <button class="filter-pill" type="button" data-cat="inspect">檢視與救命還原</button>
+          </div>
+          <input id="cmdSearch" class="search-input" type="search" placeholder="搜尋指令，例如：push、branch、reset..." aria-label="搜尋 Git 指令" />
+        </div>
+
+        <div id="cmdGrid" class="cmd-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Section 5: GitHub Pages Deep Dive
+         ========================================================= -->
+    <section id="github-pages" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Part 05 / Free Static Hosting</div>
+            <h2>GitHub Pages 公開發佈完全解析</h2>
+            <p class="section-subtitle">
+              只要你的儲存庫裡有 HTML / CSS / JS，GitHub 就能免費幫你轉換成全球可開啟的 HTTPS 網站（含自動 SSL 憑證）。
+            </p>
+          </div>
+        </div>
+
+        <div class="pages-grid">
+          <div class="panel url-builder">
+            <h3 style="margin: 0 0 8px; font-size: 1.08rem;">GitHub Pages 網址結構計算機</h3>
+            <p style="margin: 0 0 16px; font-size: 0.88rem; color: var(--text-secondary);">
+              輸入你的 GitHub 帳號與儲存庫名稱，立即預覽公開發佈後的正確網址與檔名規則。
+            </p>
+
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="pagesUser">GitHub 帳號（Username）</label>
+                <input id="pagesUser" class="field-input" type="text" value="LOHASTAIWAN" />
+              </div>
+              <div>
+                <label class="field-label" for="pagesRepo">儲存庫名稱（Repo Name）</label>
+                <input id="pagesRepo" class="field-input" type="text" value="github-interactive-guide" />
+              </div>
+            </div>
+
+            <div class="field-row" style="grid-template-columns: 1fr;">
+              <div>
+                <label class="field-label" for="pagesEntry">HTML 檔案名稱</label>
+                <input id="pagesEntry" class="field-input" type="text" value="index.html" />
+              </div>
+            </div>
+
+            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">產生的公開網址：</div>
+            <div id="pagesUrlOutput" class="url-preview-box"></div>
+            <div id="pagesRuleNote" style="font-size: 0.84rem; color: var(--text-secondary);"></div>
+
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-muted);">
+              <h4 style="margin: 0 0 8px; font-size: 0.92rem;">兩種部署模式怎麼選？</h4>
+              <div style="display: grid; gap: 8px; font-size: 0.86rem; color: var(--text-secondary);">
+                <div>
+                  <strong style="color: var(--text-primary);">1. Deploy from a branch（推薦新手 &amp; 純 HTML）</strong>：
+                  在 <code>Settings → Pages</code> 選 <code>main</code> 分支與 <code>/(root)</code>，每次 <code>git push</code> 後 1 分鐘內自動更新。本網頁就是用這招！
+                </div>
+                <div>
+                  <strong style="color: var(--text-primary);">2. GitHub Actions（適合 React / Vite / Next.js）</strong>：
+                  專案需要 <code>npm run build</code> 編譯成 <code>dist/</code> 時，使用 Actions 自動編譯並發佈。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin: 0 0 12px; font-size: 1.05rem;">新手最常遇到的 4 個發佈地雷</h3>
+            <ul class="pitfall-list">
+              <li class="pitfall-item">
+                <strong>地雷 1：打開網址顯示 404 There isn't a GitHub Pages site here</strong>
+                原因通常是根目錄沒有命名為 <code>index.html</code> 的檔案（例如叫 <code>home.html</code>），或者剛剛按 Save 還在部署中（請等 1～2 分鐘並在 <code>Actions</code> 分頁確認綠勾）。
+              </li>
+              <li class="pitfall-item">
+                <strong>地雷 2：免費帳號想把私有（Private）Repo 公開發佈</strong>
+                免費版 GitHub 帳號的 GitHub Pages 需要儲存庫設為 <strong>Public（公開）</strong>；若不想公開原始碼，需要升級方案或改用 Cloudflare Pages / Vercel。
+              </li>
+              <li class="pitfall-item">
+                <strong>地雷 3：圖片或 CSS 在本機正常，上線後破圖</strong>
+                GitHub 伺服器是 Linux，<strong>嚴格區分大小寫</strong>（<code>Logo.png</code> 與 <code>logo.png</code> 不同）；另外請用相對路徑 <code>./style.css</code> 而非 <code>/style.css</code>。
+              </li>
+              <li class="pitfall-item">
+                <strong>地雷 4：Push 新版了但網頁看起來沒變</strong>
+                瀏覽器或 CDN 可能有短暫快取。確認 <code>Actions</code> 分頁的 <code>pages build and deployment</code> 變成綠勾後，按 <code>Ctrl+Shift+R</code>（Mac 為 <code>Cmd+Shift+R</code>）強制重新整理。
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Section 6: Live Step-by-Step Walkthrough (Using THIS Page)
+         ========================================================= -->
+    <section id="walkthrough" class="section" style="border-bottom: none;">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Part 06 / Live Case Study</div>
+            <h2>以本網頁為例：公開發佈到 GitHub 完整操作流程</h2>
+            <p class="section-subtitle">
+              這套互動網頁本身就是照以下 7 個步驟建立並發佈到 <code>LOHASTAIWAN/github-interactive-guide</code>。你可以邊照做邊勾選進度，也可以切換「Git 指令版」與「免指令瀏覽器版」。
+            </p>
+          </div>
+        </div>
+
+        <div class="panel walkthrough-bar">
+          <div class="pill-group" role="group" aria-label="切換操作模式">
+            <button id="modeCliBtn" class="filter-pill active" type="button">💻 Git 指令完整流程（推薦）</button>
+            <button id="modeWebBtn" class="filter-pill" type="button">🌐 免指令瀏覽器上傳流程</button>
+          </div>
+
+          <div class="progress-wrap">
+            <span id="progressText" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap;">完成進度：0 / 7</span>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <button id="resetChecklistBtn" class="btn btn-sm" type="button">清除勾選</button>
+          </div>
+        </div>
+
+        <div id="walkthroughSteps" class="step-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>GitHub 完整操作與 Git 實戰互動指南</strong> · 範例儲存庫：
+        <a href="https://github.com/LOHASTAIWAN/github-interactive-guide" target="_blank" rel="noopener noreferrer">LOHASTAIWAN/github-interactive-guide</a>
+      </div>
+      <div>
+        純 HTML + CSS + JavaScript 單檔實作 · 零外部依賴 · 支援 GitHub Pages 即開即用
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">已複製到剪貼簿</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         Toast Utility & Clipboard Copy
+         ========================================================= */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+      }
+
+      async function copyText(text, triggerBtn) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('已複製指令 ✓');
+          if (triggerBtn) {
+            const orig = triggerBtn.textContent;
+            triggerBtn.textContent = '已複製 ✓';
+            setTimeout(() => { triggerBtn.textContent = orig; }, 1400);
+          }
+        } catch (err) {
+          showToast('複製失敗，請手動選取複製');
+        }
+      }
+
+      /* =========================================================
+         Theme Switcher
+         ========================================================= */
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+        themeIcon.textContent = isDark ? '☀️' : '🌙';
+        themeText.textContent = isDark ? '淺色' : '深色';
+        try { localStorage.setItem('gh_guide_theme', theme); } catch (_) {}
+      }
+
+      try {
+        const savedTheme = localStorage.getItem('gh_guide_theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          applyTheme(savedTheme);
+        }
+      } catch (_) {}
+
+      themeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+
+      /* =========================================================
+         Section 1: GitHub UI Explorer Data & Logic
+         ========================================================= */
+      const hotspotData = {
+        'repo-header': {
+          badge: '區域 1 · 身分識別',
+          title: '儲存庫名稱與可見度（Repo Header）',
+          summary: '格式固定為「擁有者帳號 / 儲存庫名稱」（例如 LOHASTAIWAN / github-interactive-guide），旁邊的標籤決定全世界是否看得到你的程式碼。',
+          when: '確認目前在哪個專案、檢查專案是公開（Public）或私有（Private）時。',
+          steps: [
+            '點擊前半段帳號名稱可回到個人主頁，查看該帳號所有公開專案。',
+            'Public 代表所有人都能檢視與 Clone，也是免費啟用 GitHub Pages 的必要條件。',
+            '若需更改名稱或切換 Public/Private，請前往「Settings」分頁最下方的 Danger Zone。'
+          ],
+          tip: '建立 Repo 時建議用英文小寫與連字號（如 github-interactive-guide），網址會最乾淨也最不容易出錯。'
+        },
+        'watch-fork-star': {
+          badge: '區域 2 · 社群互動',
+          title: 'Watch / Fork / Star 三大按鈕',
+          summary: '這三個按鈕常讓新手搞混，它們分別代表「訂閱通知」、「複製專案到自己帳號」與「按讚收藏」。',
+          when: '看到優質開源專案想追蹤更新、收藏備用，或想複製來自己改作時。',
+          steps: [
+            'Watch（關注）：選擇只接收 Releases 通知，或追蹤所有 Issues 與討論。',
+            'Fork（分岔）：完整複製一份到你的 GitHub 帳號下，你可以自由修改，之後還能提 Pull Request 回原專案。',
+            'Star（星號）：等同書籤與按讚，也是衡量開源專案受歡迎程度的指標。'
+          ],
+          tip: '想在別人的專案上練習修改，請先按 Fork 複製到自己帳號，再從自己帳號 Clone 到電腦。'
+        },
+        'tab-code': {
+          badge: '分頁 · Code',
+          title: 'Code（程式碼主頁）',
+          summary: '進入儲存庫的預設首頁，集中顯示所有資料夾、檔案、分支、最新 Commit 紀錄與 README 說明。',
+          when: '日常瀏覽檔案內容、複製 Clone 網址、或透過網頁直接上傳／線上編輯檔案時。',
+          steps: [
+            '直接點擊檔名（如 index.html）即可線上檢視程式碼，右上角鉛筆圖示還能直接修改並 Commit。',
+            '按鍵盤上的句點鍵（.）可瞬間開啟瀏覽器版 VS Code（github.dev）編輯程式碼。'
+          ],
+          tip: '單純改幾個錯字時，直接在 Code 分頁點檔案右上角的鉛筆圖示編輯最省時間。'
+        },
+        'tab-issues': {
+          badge: '分頁 · Issues',
+          title: 'Issues（問題回報與任務追蹤）',
+          summary: '專案專屬的討論區與待辦清單，用來記錄 Bug、功能需求（Feature Request）與技術討論。',
+          when: '發現程式有錯、規劃下一版要做的功能，或向開源作者提問時。',
+          steps: [
+            '點選綠色按鈕「New issue」，寫清楚標題與重現步驟。',
+            '可用 Labels（如 bug、enhancement）分類，並用 Assignees 指派負責人。',
+            '在 Commit 訊息中寫「Closes #12」，合併後會自動關閉第 12 號 Issue！'
+          ],
+          tip: '把每個待辦功能寫成 Issue，能讓你隨時回顧為什麼當初這樣改程式。'
+        },
+        'tab-pr': {
+          badge: '分頁 · Pull Requests',
+          title: 'Pull Requests（合併請求 / PR）',
+          summary: '團隊協作的核心舞台！用來把功能分支（或 Fork）的修改提交給團隊審查（Code Review），確認沒問題後再合併進 main。',
+          when: '完成一個新功能分支，準備合併回主線 main，或想幫開源專案貢獻程式碼時。',
+          steps: [
+            '點選「New pull request」，選擇要合併的來源分支與目標分支（通常是 main）。',
+            '在「Files changed」頁籤逐行比對綠色新增與紅色刪除的差異（Diff）。',
+            '審查通過後點「Merge pull request」完成合併，並可順手刪除舊分支。'
+          ],
+          tip: '哪怕是一人專案，用分支 + PR 合併也能留下一目了然的功能開發紀錄。'
+        },
+        'tab-actions': {
+          badge: '分頁 · Actions',
+          title: 'Actions（自動化 CI/CD 流程）',
+          summary: 'GitHub 內建的雲端機器人！只要你 Push 程式碼，就能自動跑測試、編譯網站，並部署到 GitHub Pages。',
+          when: '檢查 GitHub Pages 是否已經部署成功、查看自動建置失敗的錯誤日誌時。',
+          steps: [
+            '每次開啟 GitHub Pages 並 Push 後，點進 Actions 會看到名為「pages build and deployment」的任務。',
+            '黃色轉圈代表部署中；綠色打勾代表已上線；紅色叉叉可點進去查看詳細錯誤訊息。'
+          ],
+          tip: '推完程式碼發現網站還沒更新？先來 Actions 看是不是還在黃圈跑部署！'
+        },
+        'tab-projects': {
+          badge: '分頁 · Projects',
+          title: 'Projects（專案看板與排程）',
+          summary: '內建類似 Trello / Notion 的看板（Kanban）與表格工具，可把 Issues 和 PR 拖曳到「待辦 / 進行中 / 已完成」。',
+          when: '中大型專案需要管理里程碑、衝刺進度（Sprint）或多人分工時。',
+          steps: [
+            '建立新的 Project 並選擇 Board（看板）或 Table（表格）範本。',
+            '把現有的 Issues 匯入欄位，隨開發進度拖曳卡片更新狀態。'
+          ],
+          tip: '小型單頁專案不一定要開 Projects，先善用 Issues 就很足夠。'
+        },
+        'tab-wiki': {
+          badge: '分頁 · Wiki',
+          title: 'Wiki（長篇文件百科）',
+          summary: '當 README.md 寫不下完整的操作手冊、API 規格或架構說明時，可以用 Wiki 建立多頁式文件庫。',
+          when: '專案需要多頁教學文件、FAQ 或團隊內部規範時。',
+          steps: [
+            '點進 Wiki 後按「Create the first page」，使用 Markdown 語法撰寫並建立側邊目錄。'
+          ],
+          tip: '一般專案把核心說明放在 README.md 即可，訪客曝光率最高。'
+        },
+        'tab-security': {
+          badge: '分頁 · Security',
+          title: 'Security（資安與漏洞監控）',
+          summary: '自動偵測專案是否不小心把 API 金鑰上傳，或使用的第三方套件有無已知資安漏洞（Dependabot）。',
+          when: '收到 GitHub 寄來的安全警告信，需要檢視並修補套件漏洞時。',
+          steps: [
+            '點進 Dependabot alerts 查看受影響的套件與建議升級版本。',
+            '切記永遠不要把密碼或 .env 檔案推上公開儲存庫！'
+          ],
+          tip: '用 .gitignore 把 .env 與金鑰檔排除在追蹤名單外，是最重要的安全習慣。'
+        },
+        'tab-insights': {
+          badge: '分頁 · Insights',
+          title: 'Insights（數據洞察與分支圖）',
+          summary: '提供專案健康度統計：包含訪客流量（Traffic）、貢獻者提交頻率（Contributors）與分支演進圖（Network）。',
+          when: '想看有多少人造訪你的開源專案、大家從哪裡點進來，或檢視分支合併關係時。',
+          steps: [
+            '點左側「Traffic」可看過去 14 天的瀏覽次數與 Clone 次數。',
+            '點左側「Network」能用視覺化時間軸看所有分支與 Commit 脈絡。'
+          ],
+          tip: 'Traffic 數據只保留最近 14 天，公開專案上線後可以來這裡觀察熱度。'
+        },
+        'tab-settings': {
+          badge: '分頁 · Settings',
+          title: 'Settings（儲存庫設定 & GitHub Pages 入口）',
+          summary: '管理員專用後台！包含改名、新增協作者、設定分支保護，以及最重要的「開啟 GitHub Pages 公開網頁」。',
+          when: '要把網頁公開發佈成 HTTPS 網址、加成員權限、或把儲存庫改公開／刪除時。',
+          steps: [
+            '點擊左側選單的「Pages」→ 在 Branch 選擇 main 與 /(root) → 點 Save 即可發佈網站。',
+            '點擊「Collaborators」可邀請朋友一起寫這個專案。',
+            '拉到 General 最底部的 Danger Zone 可切換 Public/Private 或刪除 Repo。'
+          ],
+          tip: '只有儲存庫的擁有者（Owner）或管理員（Admin）才看得到 Settings 分頁。'
+        },
+        'branch-switcher': {
+          badge: '區域 3 · 分支控制',
+          title: 'Branch 分支切換器（main）',
+          summary: '顯示目前正在檢視哪一條分支（預設主分支為 main），也能在這裡切換檢視不同版本的程式碼或建立新分支。',
+          when: '專案同時有 main 正式版與多個功能開發分支，需要切換查看時。',
+          steps: [
+            '點選「main ▾」下拉選單即可切換其他分支。',
+            '在輸入框打上不存在的新名稱，也能直接在網頁上建立一條新分支。'
+          ],
+          tip: '過去 GitHub 預設主分支叫 master，現在新建立的儲存庫統一命名為 main。'
+        },
+        'code-dropdown': {
+          badge: '區域 4 · 下載與上傳',
+          title: 'Add file 與綠色 <> Code 按鈕',
+          summary: '新手最常點的兩個入口！「Add file」可免指令直接從網頁新增或上傳檔案；「<> Code」用來複製 Clone 網址或下載整個專案 ZIP。',
+          when: '想把專案下載到電腦開發（git clone），或想直接把 HTML 檔案拖進網頁上傳時。',
+          steps: [
+            '點「Add file → Upload files」可直接拖曳電腦裡的 index.html 上傳並 Commit。',
+            '點綠色「<> Code」→ 複製 HTTPS 網址，再到電腦終端機執行 git clone <網址>。',
+            '若不想裝 Git，也可點最下方的「Download ZIP」直接打包下載。'
+          ],
+          tip: 'HTTPS 網址最通用；搭配 Git Credential Manager 可直接用瀏覽器登入授權，不用手動記密碼。'
+        },
+        'commit-history': {
+          badge: '區域 5 · 版本時間軸',
+          title: '最新 Commit 狀態列與歷史紀錄',
+          summary: '檔案列表正上方的橫條，顯示最近一次存檔是誰、寫了什麼說明、唯一編碼（Hash 如 a1b2c3d）以及總共有幾次提交。',
+          when: '想確認剛剛的 Push 有沒有成功上去，或想回到過去某一次版本看改了什麼時。',
+          steps: [
+            '點擊右側「Commits」可展開完整歷史清單，每一筆都能點進去查看精確的增刪內容。',
+            '點擊某筆 Commit 右側的「<>」圖示，能時光倒流瀏覽當時整個專案的檔案狀態。'
+          ],
+          tip: 'Commit 訊息請寫清楚「這次做了什麼」（例如 Add dark mode toggle），未來回頭查會感謝自己。'
+        },
+        'file-explorer': {
+          badge: '區域 6 · 檔案總管',
+          title: '檔案列表（File Explorer）',
+          summary: '呈現專案的目錄結構與每個檔案最後一次修改的 Commit 訊息和時間。',
+          when: '檢視專案有哪些檔案、確認 index.html 是否放在根目錄時。',
+          steps: [
+            '點擊任一檔案可閱讀內容、點「Raw」取得純文字原始檔、點「Blame」看每一行是誰在何時寫的。',
+            'GitHub Pages 預設會尋找根目錄下的 index.html 作為首頁入口。'
+          ],
+          tip: '按鍵盤上的「t」鍵可以快速模糊搜尋儲存庫內的任何檔案名稱！'
+        },
+        'readme-box': {
+          badge: '區域 7 · 專案門面',
+          title: 'README.md 自動渲染區',
+          summary: '只要專案根目錄有 README.md（使用 Markdown 語法），GitHub 就會自動將它排版顯示在檔案列表下方。',
+          when: '向訪客、面試官或未來的自己介紹這個專案的功能、預覽網址與使用方式時。',
+          steps: [
+            '建議包含：專案簡介、線上預覽連結（GitHub Pages URL）、功能特色、與本機執行步驟。'
+          ],
+          tip: '一份清楚的 README.md 會讓你的儲存庫看起來立刻專業十倍。'
+        },
+        'sidebar-about': {
+          badge: '區域 8 · 右側資訊欄',
+          title: 'About（專案簡介與網址）',
+          summary: '右側欄最上方會顯示一句話專案描述、公開網站連結（Website）以及主題標籤（Topics）。',
+          when: '開啟 GitHub Pages 後，想把發佈好的網址釘選在最顯眼的地方讓大家一鍵點擊時。',
+          steps: [
+            '點擊 About 右側的小齒輪 ⚙。',
+            '勾選「Use your GitHub Pages website」，系統就會自動填入你的公開網頁網址並存檔！'
+          ],
+          tip: '記得加上 3–5 個 Topics 標籤（如 github-pages、git、tutorial），更容易被搜尋到。'
+        },
+        'sidebar-releases': {
+          badge: '區域 9 · 正式發佈',
+          title: 'Releases（發行版本與下載包）',
+          summary: '將重要的里程碑加上版本標籤（例如 v1.0.0）並附上更新日誌（Changelog）或執行檔供使用者下載。',
+          when: '軟體或工具完成一個穩定階段，需要正式對外發佈版本號時。',
+          steps: [
+            '點「Create a new release」→ 輸入 Tag（如 v1.0.0）→ 撰寫更新說明 → 點「Publish release」。'
+          ],
+          tip: '每次 Release 都會自動幫你打包該時間點的原始碼 zip 與 tar.gz。'
+        },
+        'sidebar-deployments': {
+          badge: '區域 10 · 上線狀態',
+          title: 'Deployments（GitHub Pages 部署紀錄）',
+          summary: '一旦開啟 GitHub Pages，右側欄會出現 Deployments 區塊，顯示目前的公開發佈狀態（Active）與歷史部署紀錄。',
+          when: '快速確認網站目前是否處於正常上線狀態，並直接跳轉開啟公開網頁時。',
+          steps: [
+            '點擊「github-pages」可看到每一次發佈時間與對應的 Commit。',
+            '點擊旁邊的「View deployment」即可直接開新分頁瀏覽你的公開網站！'
+          ],
+          tip: '如果剛建立完還沒看到 Deployments，代表還沒在 Settings → Pages 啟用發佈。'
+        }
+      };
+
+      const inspectorBadge = document.getElementById('inspectorBadge');
+      const inspectorTitle = document.getElementById('inspectorTitle');
+      const inspectorSummary = document.getElementById('inspectorSummary');
+      const inspectorWhen = document.getElementById('inspectorWhen');
+      const inspectorSteps = document.getElementById('inspectorSteps');
+      const inspectorTip = document.getElementById('inspectorTip');
+
+      function selectHotspot(key) {
+        const data = hotspotData[key];
+        if (!data) return;
+
+        document.querySelectorAll('.gh-hotspot, .gh-tab').forEach(el => {
+          el.classList.toggle('is-active', el.dataset.hotspot === key);
+        });
+
+        inspectorBadge.textContent = data.badge;
+        inspectorTitle.textContent = data.title;
+        inspectorSummary.textContent = data.summary;
+        inspectorWhen.textContent = data.when;
+        inspectorSteps.innerHTML = data.steps.map(s => `<li>${s}</li>`).join('');
+        inspectorTip.textContent = data.tip;
+      }
+
+      document.querySelectorAll('[data-hotspot]').forEach(el => {
+        el.addEventListener('click', () => selectHotspot(el.dataset.hotspot));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectHotspot(el.dataset.hotspot);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => selectHotspot(btn.dataset.jump));
+      });
+
+      selectHotspot('repo-header');
+
+      /* =========================================================
+         Section 2: Core Terminology Glossary
+         ========================================================= */
+      const glossaryItems = [
+        {
+          name: '儲存庫',
+          en: 'Repository (Repo)',
+          cat: 'repo',
+          catLabel: '儲存庫基礎',
+          analogy: '比喻：專案專屬的「雲端保險箱 + 歷史檔案櫃」',
+          def: '用來存放整個專案所有檔案、資料夾以及完整修改歷史（隱藏的 .git 目錄）的空間。分為電腦上的本地 Repo 與 GitHub 上的遠端 Repo。',
+          cmd: '指令 / 位置：git init、git clone 或 GitHub 右上角「+ → New repository」'
+        },
+        {
+          name: '提交 / 版本快照',
+          en: 'Commit',
+          cat: 'version',
+          catLabel: '版本與分支',
+          analogy: '比喻：玩遊戲時按下的「正式存檔點」',
+          def: '將暫存區的改動永久記錄到本地版本庫中。每次 Commit 都會留下唯一雜湊碼（如 a1b2c3d）、作者、時間與一句說明訊息（Commit Message），隨時可回溯。',
+          cmd: '指令：git commit -m "清楚描述這次改了什麼"'
+        },
+        {
+          name: '工作區 / 暫存區',
+          en: 'Working Directory & Staging Area',
+          cat: 'version',
+          catLabel: '版本與分支',
+          analogy: '比喻：工作區是「桌上草稿」，暫存區是「結帳購物車」',
+          def: '你在電腦改檔案時都在工作區；執行 git add 後檔案會放進暫存區（準備好要存檔）；執行 git commit 才把購物車裡的內容正式封存成一筆版本紀錄。',
+          cmd: '指令：git status（查看狀態）、git add <檔名>（放進暫存區）'
+        },
+        {
+          name: '遠端儲存庫與 origin',
+          en: 'Remote & origin',
+          cat: 'repo',
+          catLabel: '儲存庫基礎',
+          analogy: '比喻：存在 GitHub 雲端機房的「同步主機地址」',
+          def: '託管在網路（GitHub）上的儲存庫副本。Git 預設把主要遠端網址取別名叫 origin，讓你推拉時不用每次都貼一長串 https://github.com/... 網址。',
+          cmd: '指令：git remote -v（查看）、git remote add origin <網址>'
+        },
+        {
+          name: '分支與主分支',
+          en: 'Branch & main',
+          cat: 'version',
+          catLabel: '版本與分支',
+          analogy: '比喻：科幻電影裡的「平行宇宙」',
+          def: '預設主線叫 main（正式穩定版）。當你想實驗新功能或修 Bug 時，可分出一條新分支安心改寫，完全不會弄壞 main，完成後再合併回來。',
+          cmd: '指令：git switch -c feat/dark-mode（開新分支並切換）'
+        },
+        {
+          name: '合併與衝突',
+          en: 'Merge & Conflict',
+          cat: 'version',
+          catLabel: '版本與分支',
+          analogy: '比喻：把兩條平行宇宙的進度「匯流成一條線」',
+          def: 'Merge 把另一條分支的修改整合進目前分支。若兩條分支剛好改到「同一個檔案的同一行」，Git 會暫停並標記 Conflict，請你人工挑選要保留哪一版。',
+          cmd: '指令：git merge <分支名稱>'
+        },
+        {
+          name: '複製下載',
+          en: 'Clone',
+          cat: 'repo',
+          catLabel: '儲存庫基礎',
+          analogy: '比喻：把整座雲端檔案櫃「連同歷史紀錄整箱搬回家」',
+          def: '從 GitHub 完整複製一個儲存庫到你的本機電腦，不只下載最新檔案，連過去所有 Commit 紀錄與遠端 origin 設定都會自動綁好。',
+          cmd: '指令：git clone https://github.com/LOHASTAIWAN/github-interactive-guide.git'
+        },
+        {
+          name: '推送與拉取',
+          en: 'Push & Pull',
+          cat: 'repo',
+          catLabel: '儲存庫基礎',
+          analogy: '比喻：Push 是「上傳雲端同步」，Pull 是「下載別人最新進度」',
+          def: 'Commit 只會存在你自己的電腦裡！必須執行 git push 才會上傳到 GitHub；換台電腦或有隊友更新時，則用 git pull 把雲端最新進度拉回本機。',
+          cmd: '指令：git push -u origin main / git pull'
+        },
+        {
+          name: '分岔複製',
+          en: 'Fork',
+          cat: 'collab',
+          catLabel: '團隊協作',
+          analogy: '比喻：在 GitHub 雲端「影印一份別人的專案到自己名下」',
+          def: '當你對別人的公開專案沒有直接寫入權限時，可點 Fork 在自己帳號建立獨立複本，自由改寫後再向原專案提出 Pull Request。',
+          cmd: '位置：目標儲存庫右上角「Fork」按鈕'
+        },
+        {
+          name: '合併請求',
+          en: 'Pull Request (PR)',
+          cat: 'collab',
+          catLabel: '團隊協作',
+          analogy: '比喻：送出「程式碼驗收申請單」',
+          def: '向專案維護者提出請求：「我把新功能寫好了，請審閱這些差異（Diff），沒問題就幫我合併進 main！」是開源與團隊審查品質的標準流程。',
+          cmd: '位置：GitHub「Pull requests → New pull request」'
+        },
+        {
+          name: '議題追蹤',
+          en: 'Issue',
+          cat: 'collab',
+          catLabel: '團隊協作',
+          analogy: '比喻：貼在專案白板上的「報修單與許願便利貼」',
+          def: '專門用來回報 Bug、討論功能設計、紀錄待辦事項的討論串。每一則 Issue 都有獨立編號（如 #1），可搭配標籤與負責人管理。',
+          cmd: '位置：GitHub「Issues → New issue」'
+        },
+        {
+          name: '排除清單與說明檔',
+          en: '.gitignore & README.md',
+          cat: 'repo',
+          catLabel: '儲存庫基礎',
+          analogy: '比喻：.gitignore 是「禁運清單」，README 是「店面招牌」',
+          def: '.gitignore 列出不該進 Git 的檔案（如密碼 .env、node_modules、系統垃圾檔 .DS_Store）；README.md 則是進入 Repo 首頁時自動顯示的專案說明。',
+          cmd: '位置：放置於專案最外層根目錄'
+        },
+        {
+          name: '免費靜態網站託管',
+          en: 'GitHub Pages',
+          cat: 'deploy',
+          catLabel: '公開發佈',
+          analogy: '比喻：GitHub 免費送你的「全球公開網站伺服器」',
+          def: '直接將儲存庫內的 HTML/CSS/JS（預設讀 index.html）發佈成公開 HTTPS 網址（https://<帳號>.github.io/<專案>/），零伺服器費用且支援自動更新。',
+          cmd: '位置：Settings → Pages → Build and deployment → Branch 選 main'
+        },
+        {
+          name: '自動化工作流',
+          en: 'GitHub Actions',
+          cat: 'deploy',
+          catLabel: '公開發佈',
+          analogy: '比喻：每次上傳程式碼就自動開工的「雲端小幫手」',
+          def: '透過 .github/workflows/*.yml 設定自動化腳本（CI/CD），可自動跑測試、檢查程式碼格式，或自動建置並部署 GitHub Pages。',
+          cmd: '位置：GitHub 上方「Actions」分頁'
+        }
+      ];
+
+      const glossaryGrid = document.getElementById('glossaryGrid');
+      const glossarySearch = document.getElementById('glossarySearch');
+      let activeGlossaryCat = 'all';
+
+      function renderGlossary() {
+        const q = glossarySearch.value.trim().toLowerCase();
+        const filtered = glossaryItems.filter(item => {
+          const catOk = activeGlossaryCat === 'all' || item.cat === activeGlossaryCat;
+          const text = `${item.name} ${item.en} ${item.analogy} ${item.def} ${item.cmd}`.toLowerCase();
+          return catOk && (!q || text.includes(q));
+        });
+
+        if (!filtered.length) {
+          glossaryGrid.innerHTML = `<div class="panel" style="padding: 24px; grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">找不到符合「${q}」的名詞，試試搜尋 commit、repo 或 pages。</div>`;
+          return;
+        }
+
+        glossaryGrid.innerHTML = filtered.map(item => `
+          <article class="term-card">
+            <div class="term-top">
+              <div>
+                <h3 class="term-name">${item.name}</h3>
+                <span class="term-en">${item.en}</span>
+              </div>
+              <span class="badge">${item.catLabel}</span>
+            </div>
+            <div class="term-analogy">${item.analogy}</div>
+            <p class="term-def">${item.def}</p>
+            <div class="term-cmd">${item.cmd}</div>
+          </article>
+        `).join('');
+      }
+
+      document.getElementById('glossaryFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        document.querySelectorAll('#glossaryFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeGlossaryCat = btn.dataset.cat;
+        renderGlossary();
+      });
+
+      glossarySearch.addEventListener('input', renderGlossary);
+      renderGlossary();
+
+      /* =========================================================
+         Section 3: Interactive Git Workflow Simulator
+         ========================================================= */
+      const simState = {
+        version: 0,
+        workingModified: false,
+        staged: false,
+        localCommits: [],
+        remoteCommits: [],
+        pagesVersion: 0,
+        branchDemoDone: false
+      };
+
+      const itemsWorking = document.getElementById('itemsWorking');
+      const itemsStaging = document.getElementById('itemsStaging');
+      const itemsLocal = document.getElementById('itemsLocal');
+      const itemsRemote = document.getElementById('itemsRemote');
+      const itemsPages = document.getElementById('itemsPages');
+      const simTerminal = document.getElementById('simTerminal');
+      const simStatusHint = document.getElementById('simStatusHint');
+
+      function randomHash() {
+        const chars = '0123456789abcdef';
+        let h = '';
+        for (let i = 0; i < 7; i++) h += chars[Math.floor(Math.random() * chars.length)];
+        return h;
+      }
+
+      function appendLog(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        simTerminal.appendChild(div);
+        simTerminal.scrollTop = simTerminal.scrollHeight;
+      }
+
+      function setActiveStage(id, isLive) {
+        ['stageWorking', 'stageStaging', 'stageLocal', 'stageRemote', 'stagePages'].forEach(s => {
+          const el = document.getElementById(s);
+          el.classList.remove('active-stage', 'live-stage');
+          if (s === id) el.classList.add(isLive ? 'live-stage' : 'active-stage');
+        });
+      }
+
+      function renderSim() {
+        itemsWorking.innerHTML = simState.workingModified
+          ? `<div class="sim-chip"><span>📄 index.html (v${simState.version})</span><span class="badge badge-amber">modified</span></div>`
+          : (simState.version > 0
+              ? `<div class="sim-chip"><span>📄 index.html (v${simState.version})</span><span class="badge">clean</span></div>`
+              : `<div style="font-size:0.78rem; color: var(--text-muted);">尚未建立檔案</div>`);
+
+        itemsStaging.innerHTML = simState.staged
+          ? `<div class="sim-chip"><span>📄 index.html (v${simState.version})</span><span class="badge badge-green">staged</span></div>`
+          : `<div style="font-size:0.78rem; color: var(--text-muted);">暫存區目前是空的</div>`;
+
+        itemsLocal.innerHTML = simState.localCommits.length
+          ? simState.localCommits.slice(-3).reverse().map(c =>
+              `<div class="sim-chip"><span>● ${c.hash}</span><span>v${c.ver}</span></div>`
+            ).join('')
+          : `<div style="font-size:0.78rem; color: var(--text-muted);">尚未有 Commit</div>`;
+
+        itemsRemote.innerHTML = simState.remoteCommits.length
+          ? simState.remoteCommits.slice(-3).reverse().map(c =>
+              `<div class="sim-chip"><span>☁ ${c.hash}</span><span>main</span></div>`
+            ).join('')
+          : `<div style="font-size:0.78rem; color: var(--text-muted);">雲端尚無提交</div>`;
+
+        itemsPages.innerHTML = simState.pagesVersion > 0
+          ? `<div class="sim-chip"><span>🌐 網站已上線</span><span class="badge badge-green">v${simState.pagesVersion}</span></div>
+             <div style="font-size:0.74rem; color: var(--accent-green); word-break: break-all;">https://lohastaiwan.github.io/github-interactive-guide/</div>`
+          : `<div style="font-size:0.78rem; color: var(--text-muted);">尚未發佈上線</div>`;
+      }
+
+      function resetSim() {
+        simState.version = 0;
+        simState.workingModified = false;
+        simState.staged = false;
+        simState.localCommits = [];
+        simState.remoteCommits = [];
+        simState.pagesVersion = 0;
+        simState.branchDemoDone = false;
+        simTerminal.innerHTML = '';
+        appendLog(`<span class="term-line-muted"># 模擬環境已就緒：~/Desktop/github-interactive-guide (main)</span>`);
+        simStatusHint.textContent = '請依序點擊 1 → 2 → 3 → 4 → 5 觀察完整生命週期';
+        setActiveStage('');
+        renderSim();
+      }
+
+      document.getElementById('simEditBtn').addEventListener('click', () => {
+        simState.version += 1;
+        simState.workingModified = true;
+        simState.staged = false;
+        setActiveStage('stageWorking');
+        appendLog(`<span class="term-line-cmd">$ # 編輯 index.html (第 ${simState.version} 版) &amp;&amp; git status</span>`);
+        appendLog(`<span class="term-line-warn">  ${simState.version === 1 ? 'Untracked' : 'modified'}: index.html (尚未加入暫存區)</span>`);
+        simStatusHint.textContent = '下一步：點「2. git add index.html」放進暫存區';
+        renderSim();
+      });
+
+      document.getElementById('simAddBtn').addEventListener('click', () => {
+        if (!simState.workingModified) {
+          appendLog(`<span class="term-line-warn">⚠ 工作區目前沒有新修改，請先點「1. 修改/建立 index.html」。</span>`);
+          return;
+        }
+        simState.staged = true;
+        setActiveStage('stageStaging');
+        appendLog(`<span class="term-line-cmd">$ git add index.html</span>`);
+        appendLog(`<span class="term-line-ok">  ✓ Changes to be committed: index.html (v${simState.version})</span>`);
+        simStatusHint.textContent = '下一步：點「3. git commit」正式存檔成版本快照';
+        renderSim();
+      });
+
+      document.getElementById('simCommitBtn').addEventListener('click', () => {
+        if (!simState.staged) {
+          appendLog(`<span class="term-line-warn">⚠ 暫存區是空的！請先執行步驟 2（git add）把檔案放進暫存區。</span>`);
+          return;
+        }
+        const hash = randomHash();
+        const msg = simState.version === 1
+          ? 'Add interactive GitHub & Git guide'
+          : `Update guide content (v${simState.version})`;
+        simState.localCommits.push({ hash, ver: simState.version, msg });
+        simState.workingModified = false;
+        simState.staged = false;
+        setActiveStage('stageLocal');
+        appendLog(`<span class="term-line-cmd">$ git commit -m "${msg}"</span>`);
+        appendLog(`<span class="term-line-ok">  [main ${hash}] ${msg}</span>`);
+        simStatusHint.textContent = '下一步：點「4. git push」將本地 Commit 上傳到 GitHub';
+        renderSim();
+      });
+
+      document.getElementById('simPushBtn').addEventListener('click', () => {
+        if (simState.localCommits.length <= simState.remoteCommits.length) {
+          appendLog(`<span class="term-line-warn">⚠ 本地沒有新的 Commit 可推送，請先完成步驟 1～3。</span>`);
+          return;
+        }
+        const latest = simState.localCommits[simState.localCommits.length - 1];
+        simState.remoteCommits = [...simState.localCommits];
+        setActiveStage('stageRemote');
+        appendLog(`<span class="term-line-cmd">$ git push -u origin main</span>`);
+        appendLog(`<span class="term-line-ok">  To https://github.com/LOHASTAIWAN/github-interactive-guide.git</span>`);
+        appendLog(`<span class="term-line-ok">  ✓ main -> main (最新雲端版本 ${latest.hash})</span>`);
+        simStatusHint.textContent = '下一步：點「5. 觸發 GitHub Pages 部署」讓網頁公開上線！';
+        renderSim();
+      });
+
+      document.getElementById('simPagesBtn').addEventListener('click', () => {
+        if (!simState.remoteCommits.length) {
+          appendLog(`<span class="term-line-warn">⚠ GitHub 雲端還沒有程式碼，請先完成步驟 4（git push）。</span>`);
+          return;
+        }
+        const latest = simState.remoteCommits[simState.remoteCommits.length - 1];
+        simState.pagesVersion = latest.ver;
+        setActiveStage('stagePages', true);
+        appendLog(`<span class="term-line-cmd">$ [GitHub Actions] pages-build-deployment (${latest.hash})</span>`);
+        appendLog(`<span class="term-line-ok">  🚀 部署成功！全球公開網址已更新至 v${latest.ver}：</span>`);
+        appendLog(`<span class="term-line-ok">     https://lohastaiwan.github.io/github-interactive-guide/</span>`);
+        simStatusHint.textContent = '大功告成！你可以再按「1. 修改」體驗第二次改版更新循環，或玩「🌿 開分支 & 合併」。';
+        renderSim();
+      });
+
+      document.getElementById('simBranchBtn').addEventListener('click', () => {
+        const bHash = randomHash();
+        simState.version += 1;
+        simState.localCommits.push({ hash: bHash, ver: simState.version, msg: 'Merge branch feat/theme into main' });
+        simState.workingModified = false;
+        simState.staged = false;
+        setActiveStage('stageLocal');
+        appendLog(`<span class="term-line-cmd">$ git switch -c feat/theme</span>`);
+        appendLog(`<span class="term-line-muted">  Switched to a new branch 'feat/theme' (安全開發深色模式，不動 main)</span>`);
+        appendLog(`<span class="term-line-cmd">$ git commit -am "Add dark mode toggle" &amp;&amp; git switch main &amp;&amp; git merge feat/theme</span>`);
+        appendLog(`<span class="term-line-ok">  ✓ 已合併 feat/theme → main (${bHash})，請按步驟 4 推上 GitHub！</span>`);
+        simStatusHint.textContent = '分支已合併進本地 main！點「4. git push」同步上雲端。';
+        renderSim();
+      });
+
+      document.getElementById('simResetBtn').addEventListener('click', resetSim);
+      resetSim();
+
+      /* =========================================================
+         Section 4: Git Command Cheatsheet
+         ========================================================= */
+      const commandsData = [
+        {
+          cmd: 'git config --global user.name "你的名字"',
+          cat: 'setup',
+          freq: '首次必做',
+          freqClass: 'badge-blue',
+          desc: '設定你的 Git 作者名稱與 Email（只需在每台新電腦設定一次），這會顯示在每一次 Commit 紀錄中。',
+          example: 'git config --global user.email "you@example.com"'
+        },
+        {
+          cmd: 'git init',
+          cat: 'setup',
+          freq: '開新專案用',
+          freqClass: 'badge',
+          desc: '把目前資料夾初始化成一個全新的本地 Git 儲存庫（會建立隱藏的 .git 資料夾）。',
+          example: 'mkdir github-interactive-guide && cd github-interactive-guide && git init'
+        },
+        {
+          cmd: 'git clone <Repo網址>',
+          cat: 'setup',
+          freq: '常用',
+          freqClass: 'badge-green',
+          desc: '將 GitHub 上的儲存庫完整下載到電腦，並自動連好遠端 origin 位址。',
+          example: 'git clone https://github.com/LOHASTAIWAN/github-interactive-guide.git'
+        },
+        {
+          cmd: 'git status',
+          cat: 'daily',
+          freq: '每天必用',
+          freqClass: 'badge-green',
+          desc: '查看目前所在分支、哪些檔案被改過、哪些已經放進暫存區。不確定現在狀態時就打它！',
+          example: 'git status'
+        },
+        {
+          cmd: 'git add <檔名> 或 git add .',
+          cat: 'daily',
+          freq: '每天必用',
+          freqClass: 'badge-green',
+          desc: '將修改或新增的檔案放進「暫存區（Staging）」，準備打包成下一個 Commit。',
+          example: 'git add index.html README.md   # 或一次全部加入：git add .'
+        },
+        {
+          cmd: 'git commit -m "提交說明"',
+          cat: 'daily',
+          freq: '每天必用',
+          freqClass: 'badge-green',
+          desc: '把暫存區的內容正式存檔成一筆永久版本快照，-m 後面寫一句話說明這次改了什麼。',
+          example: 'git commit -m "Add interactive GitHub UI explorer and Git simulator"'
+        },
+        {
+          cmd: 'git push -u origin main',
+          cat: 'sync',
+          freq: '每天必用',
+          freqClass: 'badge-green',
+          desc: '把本地 main 分支的 Commit 推送到 GitHub。第一次加 -u 綁定追蹤後，之後只要打 git push 即可。',
+          example: 'git push -u origin main   # 第二次起只需：git push'
+        },
+        {
+          cmd: 'git pull',
+          cat: 'sync',
+          freq: '每天必用',
+          freqClass: 'badge-green',
+          desc: '從 GitHub 拉取最新進度並自動合併到本地（等同 fetch + merge）。開始寫程式前先跑一次最安全。',
+          example: 'git pull origin main'
+        },
+        {
+          cmd: 'git remote -v',
+          cat: 'sync',
+          freq: '偶爾用',
+          freqClass: 'badge',
+          desc: '查看本地儲存庫目前綁定的 GitHub 遠端網址（origin）。',
+          example: 'git remote add origin https://github.com/LOHASTAIWAN/github-interactive-guide.git'
+        },
+        {
+          cmd: 'git fetch',
+          cat: 'sync',
+          freq: '進階常用',
+          freqClass: 'badge',
+          desc: '只從 GitHub 下載最新遠端資訊，但「不直接改動」你目前的本地檔案，適合先檢視再決定要不要合併。',
+          example: 'git fetch origin'
+        },
+        {
+          cmd: 'git branch',
+          cat: 'branch',
+          freq: '常用',
+          freqClass: 'badge-blue',
+          desc: '列出目前所有本地分支（星號 * 代表你現在所在的分支）；加 -M main 可將主分支改名為 main。',
+          example: 'git branch -M main'
+        },
+        {
+          cmd: 'git switch -c <新分支名>',
+          cat: 'branch',
+          freq: '常用',
+          freqClass: 'badge-blue',
+          desc: '建立一條新分支並立刻切換過去（現代版取代 git checkout -b）。切換既有分支則用 git switch main。',
+          example: 'git switch -c feat/pages-calculator'
+        },
+        {
+          cmd: 'git merge <來源分支>',
+          cat: 'branch',
+          freq: '常用',
+          freqClass: 'badge-blue',
+          desc: '先切回 main，再執行此指令把指定功能分支的成果合併回 main。',
+          example: 'git switch main && git merge feat/pages-calculator'
+        },
+        {
+          cmd: 'git log --oneline -n 10',
+          cat: 'inspect',
+          freq: '常用',
+          freqClass: 'badge-blue',
+          desc: '以精簡單行格式列出最近 10 筆 Commit 雜湊碼與訊息，快速掌握版本脈絡。',
+          example: 'git log --oneline --graph --all'
+        },
+        {
+          cmd: 'git diff',
+          cat: 'inspect',
+          freq: '常用',
+          freqClass: 'badge-blue',
+          desc: '比對工作區還沒 add 的檔案究竟改了哪幾行（綠色 + 為新增，紅色 - 為刪除）。',
+          example: 'git diff index.html'
+        },
+        {
+          cmd: 'git stash',
+          cat: 'inspect',
+          freq: '救命好用',
+          freqClass: 'badge-amber',
+          desc: '程式寫到一半臨時要切分支？用 stash 先把未完成的改動收進抽屜，回來再用 git stash pop 拿出來。',
+          example: 'git stash && git switch main   # 回來後執行：git stash pop'
+        },
+        {
+          cmd: 'git restore <檔名>',
+          cat: 'inspect',
+          freq: '小心使用',
+          freqClass: 'badge-red',
+          desc: '放棄工作區中對該檔案的未提交修改，瞬間還原回上一次 Commit 的乾淨樣子。',
+          example: 'git restore index.html'
+        },
+        {
+          cmd: 'git reset --soft HEAD~1',
+          cat: 'inspect',
+          freq: '救命好用',
+          freqClass: 'badge-amber',
+          desc: '剛才 Commit 訊息打錯或漏加檔案？撤銷最近一次 Commit，但完整保留所有程式碼在暫存區裡重提。',
+          example: 'git reset --soft HEAD~1 && git commit -m "修正後的提交訊息"'
+        }
+      ];
+
+      const cmdGrid = document.getElementById('cmdGrid');
+      const cmdSearch = document.getElementById('cmdSearch');
+      let activeCmdCat = 'all';
+
+      function renderCommands() {
+        const q = cmdSearch.value.trim().toLowerCase();
+        const filtered = commandsData.filter(item => {
+          const catOk = activeCmdCat === 'all' || item.cat === activeCmdCat;
+          const text = `${item.cmd} ${item.desc} ${item.example}`.toLowerCase();
+          return catOk && (!q || text.includes(q));
+        });
+
+        if (!filtered.length) {
+          cmdGrid.innerHTML = `<div class="panel" style="padding: 24px; grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">找不到符合「${q}」的指令。</div>`;
+          return;
+        }
+
+        cmdGrid.innerHTML = filtered.map((item, idx) => `
+          <article class="cmd-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+              <span class="badge ${item.freqClass}">${item.freq}</span>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">${item.cat.toUpperCase()}</span>
+            </div>
+            <div class="cmd-code-box">
+              <code>${item.cmd}</code>
+              <button class="btn btn-sm copy-cmd-btn" type="button" data-copy-idx="${idx}">複製</button>
+            </div>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">${item.desc}</p>
+            <div class="cmd-example">範例：${item.example}</div>
+          </article>
+        `).join('');
+
+        cmdGrid.querySelectorAll('.copy-cmd-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = filtered[Number(btn.dataset.copyIdx)];
+            copyText(item.cmd, btn);
+          });
+        });
+      }
+
+      document.getElementById('cmdFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        document.querySelectorAll('#cmdFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCmdCat = btn.dataset.cat;
+        renderCommands();
+      });
+
+      cmdSearch.addEventListener('input', renderCommands);
+      renderCommands();
+
+      /* =========================================================
+         Section 5: GitHub Pages Interactive URL Calculator
+         ========================================================= */
+      const pagesUser = document.getElementById('pagesUser');
+      const pagesRepo = document.getElementById('pagesRepo');
+      const pagesEntry = document.getElementById('pagesEntry');
+      const pagesUrlOutput = document.getElementById('pagesUrlOutput');
+      const pagesRuleNote = document.getElementById('pagesRuleNote');
+
+      function updatePagesUrl() {
+        const user = (pagesUser.value.trim() || 'username').toLowerCase();
+        const repo = pagesRepo.value.trim() || 'my-site';
+        const entry = pagesEntry.value.trim() || 'index.html';
+        const isUserSite = repo.toLowerCase() === `${user}.github.io`;
+        const isIndex = entry.toLowerCase() === 'index.html';
+
+        let url = isUserSite ? `https://${user}.github.io/` : `https://${user}.github.io/${repo}/`;
+        if (!isIndex) url += entry;
+
+        pagesUrlOutput.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+
+        if (isUserSite) {
+          pagesRuleNote.textContent = isIndex
+            ? '這是「個人主站 Repo」格式（<帳號>.github.io），根目錄的 index.html 會直接對應到最簡短的根網址。'
+            : `提醒：因為檔名是 ${entry} 而非 index.html，訪客網址結尾必須加上檔名才能開啟。`;
+        } else {
+          pagesRuleNote.textContent = isIndex
+            ? '這是「專案網站 Repo」格式（本網頁範例），根目錄放入 index.html 後，直接開專案網址就能顯示首頁！'
+            : `提醒：因為檔名是 ${entry}，若想讓訪客直接開啟 https://${user}.github.io/${repo}/ 不打檔名，建議把該檔命名為 index.html。`;
+        }
+      }
+
+      [pagesUser, pagesRepo, pagesEntry].forEach(el => el.addEventListener('input', updatePagesUrl));
+      updatePagesUrl();
+
+      /* =========================================================
+         Section 6: Live Publish Walkthrough (Checklist + CLI/Web)
+         ========================================================= */
+      const walkthroughData = {
+        cli: [
+          {
+            id: 's1',
+            title: '步驟 1：在 GitHub 建立公開儲存庫（Repository）',
+            desc: '登入 GitHub → 點右上角「+」→「New repository」→ Repository name 填入 github-interactive-guide → 選擇「Public（公開）」→ 點綠色按鈕「Create repository」。',
+            code: `# 建完後你會得到這個空儲存庫網址：\nhttps://github.com/LOHASTAIWAN/github-interactive-guide.git`
+          },
+          {
+            id: 's2',
+            title: '步驟 2：在本機建立專案資料夾並放入 index.html 與 README.md',
+            desc: '把本互動網頁存成 index.html（GitHub Pages 預設會找這個檔名作為首頁），與說明檔 README.md 一起放進資料夾。',
+            code: `mkdir -p ~/Desktop/github-interactive-guide\ncd ~/Desktop/github-interactive-guide\n# 將 index.html 與 README.md 放進此資料夾`
+          },
+          {
+            id: 's3',
+            title: '步驟 3：初始化本地 Git 並設定主分支為 main',
+            desc: '在專案資料夾內啟動 Git 版本控制，並確認主分支名稱與 GitHub 一致（main）。若是新電腦第一次用 Git，一併設定作者名稱與 Email。',
+            code: `git init\ngit branch -M main\n# 若這台電腦尚未設定過 Git 身分，請執行這兩行：\ngit config --global user.name "LOHASTAIWAN"\ngit config --global user.email "176009252+LOHASTAIWAN@users.noreply.github.com"`
+          },
+          {
+            id: 's4',
+            title: '步驟 4：加入暫存區（Stage）並建立第一個 Commit',
+            desc: '先用 git status 確認檔案清單，再用 git add . 全部加入暫存區，最後用 git commit 封存第一個版本快照。',
+            code: `git status\ngit add .\ngit commit -m "Add interactive GitHub & Git guide with live publish walkthrough"`
+          },
+          {
+            id: 's5',
+            title: '步驟 5：連結 GitHub 遠端位址並推送（Push）',
+            desc: '用 git remote add origin 綁定剛才建立的 GitHub 網址，再執行 git push -u origin main 上傳。首次推送時會跳出瀏覽器登入授權視窗。',
+            code: `git remote add origin https://github.com/LOHASTAIWAN/github-interactive-guide.git\ngit push -u origin main`
+          },
+          {
+            id: 's6',
+            title: '步驟 6：在 Settings → Pages 開啟公開發佈',
+            desc: '回到 GitHub 儲存庫頁面 → 點選上方「Settings」分頁 → 左側欄點「Pages」→ Build and deployment 的 Source 選「Deploy from a branch」→ Branch 選「main」與「/(root)」→ 點「Save」。',
+            code: `# 進階：若本機有安裝 GitHub CLI (gh)，也能一行指令啟用 Pages：\ngh api -X POST repos/LOHASTAIWAN/github-interactive-guide/pages -f source[branch]=main -f source[path]=/`
+          },
+          {
+            id: 's7',
+            title: '步驟 7：驗證公開網址上線，並掌握日後更新 3 步驟',
+            desc: '等待約 1 分鐘（可在 Actions 分頁看到綠勾），開啟 https://lohastaiwan.github.io/github-interactive-guide/ 即完成！以後只要修改網頁內容，重複以下 3 行就會自動更新網站：',
+            code: `git add .\ngit commit -m "Update interactive guide content"\ngit push`
+          }
+        ],
+        web: [
+          {
+            id: 's1',
+            title: '步驟 1：在 GitHub 建立公開儲存庫',
+            desc: '開啟 github.com 登入帳號 → 右上角「+」→「New repository」→ 輸入名稱 github-interactive-guide → 選「Public」→ 按「Create repository」。',
+            code: null
+          },
+          {
+            id: 's2',
+            title: '步驟 2：準備好電腦上的 index.html',
+            desc: '確認網頁檔名已命名為 index.html（全小寫），這樣公開網址不需輸入檔名就能直接開啟。',
+            code: null
+          },
+          {
+            id: 's3',
+            title: '步驟 3：點選「uploading an existing file」',
+            desc: '在剛剛建立好的空儲存庫頁面上，找到「Quick setup」下方提示文字中的藍色連結「uploading an existing file」點進去。',
+            code: null
+          },
+          {
+            id: 's4',
+            title: '步驟 4：拖曳上傳並填寫 Commit 訊息',
+            desc: '將電腦裡的 index.html（與可選的 README.md）拖曳進虛線框，等待進度條跑完後，在下方 Commit changes 欄位輸入說明：',
+            code: `Add interactive GitHub & Git guide`
+          },
+          {
+            id: 's5',
+            title: '步驟 5：點擊綠色「Commit changes」送出',
+            desc: 'GitHub 會自動幫你建立 main 分支並完成第一次 Commit，畫面隨即會顯示你的檔案列表。',
+            code: null
+          },
+          {
+            id: 's6',
+            title: '步驟 6：前往 Settings → Pages 啟用公開網站',
+            desc: '點擊上方「Settings」→ 左側選單點「Pages」→ Branch 下拉選單選「main」與「/(root)」→ 按下「Save」。',
+            code: null
+          },
+          {
+            id: 's7',
+            title: '步驟 7：開啟你的公開 HTTPS 網址！',
+            desc: '等約 1 分鐘重新整理 Pages 設定頁，上方就會出現「Your site is live at https://lohastaiwan.github.io/github-interactive-guide/」，點「Visit site」即可分享給任何人！',
+            code: `https://lohastaiwan.github.io/github-interactive-guide/`
+          }
+        ]
+      };
+
+      const walkthroughSteps = document.getElementById('walkthroughSteps');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const modeCliBtn = document.getElementById('modeCliBtn');
+      const modeWebBtn = document.getElementById('modeWebBtn');
+
+      let currentWalkthroughMode = 'cli';
+      let checkedSteps = {};
+
+      try {
+        checkedSteps = JSON.parse(localStorage.getItem('gh_guide_checks') || '{}');
+      } catch (_) {
+        checkedSteps = {};
+      }
+
+      function saveChecks() {
+        try { localStorage.setItem('gh_guide_checks', JSON.stringify(checkedSteps)); } catch (_) {}
+      }
+
+      function updateProgress() {
+        const list = walkthroughData[currentWalkthroughMode];
+        const doneCount = list.filter(s => checkedSteps[s.id]).length;
+        progressText.textContent = `完成進度：${doneCount} / ${list.length}`;
+        progressFill.style.width = `${Math.round((doneCount / list.length) * 100)}%`;
+      }
+
+      function renderWalkthrough() {
+        const list = walkthroughData[currentWalkthroughMode];
+        walkthroughSteps.innerHTML = list.map((step, idx) => {
+          const isDone = Boolean(checkedSteps[step.id]);
+          return `
+            <article class="step-card ${isDone ? 'is-done' : ''}">
+              <div class="step-head">
+                <label class="step-check-label">
+                  <input type="checkbox" data-step-id="${step.id}" ${isDone ? 'checked' : ''} />
+                  <div>
+                    <h3 class="step-title">${step.title}</h3>
+                    <p class="step-desc">${step.desc}</p>
+                  </div>
+                </label>
+                <span class="badge ${isDone ? 'badge-green' : ''}">${isDone ? '已完成 ✓' : `Step ${idx + 1}`}</span>
+              </div>
+              ${step.code ? `
+                <div class="code-snippet">
+                  <pre>${step.code}</pre>
+                  <button class="copy-abs" type="button" data-code-idx="${idx}">複製</button>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+
+        walkthroughSteps.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            checkedSteps[cb.dataset.stepId] = cb.checked;
+            saveChecks();
+            renderWalkthrough();
+          });
+        });
+
+        walkthroughSteps.querySelectorAll('.copy-abs').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const step = list[Number(btn.dataset.codeIdx)];
+            copyText(step.code, btn);
+          });
+        });
+
+        updateProgress();
+      }
+
+      modeCliBtn.addEventListener('click', () => {
+        currentWalkthroughMode = 'cli';
+        modeCliBtn.classList.add('active');
+        modeWebBtn.classList.remove('active');
+        renderWalkthrough();
+      });
+
+      modeWebBtn.addEventListener('click', () => {
+        currentWalkthroughMode = 'web';
+        modeWebBtn.classList.add('active');
+        modeCliBtn.classList.remove('active');
+        renderWalkthrough();
+      });
+
+      document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+        checkedSteps = {};
+        saveChecks();
+        renderWalkthrough();
+        showToast('已清除勾選進度');
+      });
+
+      renderWalkthrough();
+
+      /* =========================================================
+         Scroll Spy for Top Navigation
+         ========================================================= */
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+      const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              navLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`);
+              });
+            }
+          });
+        }, { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 });
+
+        sections.forEach(sec => observer.observe(sec));
+      }
+    })();
+  </script>
+</body>
+</html>
